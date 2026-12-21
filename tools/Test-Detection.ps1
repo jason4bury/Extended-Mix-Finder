@@ -163,6 +163,27 @@ $longer = [ExtMix.MusicBrainz]::Longer($recs, 'Sun Parade', 'Morning Tide', 204)
 Test-That 'Longer: 12" (once), extended, maxi with no length; not the other band or the same length' (($longer | ForEach-Object Id) -join ',') 'a3,a2,a6'
 Test-That 'Search address' ([ExtMix.MusicBrainz]::SearchUrl('Sun Parade', 'Morning Tide')) 'https://musicbrainz.org/ws/2/recording/?query=recording%3A%22Morning%20Tide%22%20AND%20artist%3A%22Sun%20Parade%22&fmt=json&limit=100'
 
+# --- The web page export ---
+$nasty = New-T 'Tom & <Jerry>' 'Cat "Chase" <script>alert(1)</script> (Extended Mix)' 400 'A & B'
+$rows = [ExtMix.Track[]](@($tracks) + $nasty)
+$html = [ExtMix.HtmlReport]::Build($rows, 'Mix <Finder>', 'Everything & more', '21 December 2026', 2, 'Made with test')
+Test-That 'HTML: a whole page' ($html.StartsWith('<!DOCTYPE html>') -and $html.TrimEnd().EndsWith('</html>')) 'True'
+Test-That 'HTML: no raw tags from the music' ($html.Contains('<script>alert') -or $html.Contains('<Jerry>')) 'False'
+Test-That 'HTML: names escaped' ($html.Contains('Tom &amp; &lt;Jerry&gt;') -and $html.Contains('&lt;script&gt;alert(1)&lt;/script&gt;') -and $html.Contains('A &amp; B')) 'True'
+Test-That 'HTML: heading and subtitle escaped' ($html.Contains('<h1>Mix &lt;Finder&gt;</h1>') -and $html.Contains('Everything &amp; more')) 'True'
+Test-That 'HTML: counts line' ($html.Contains('<b>10</b> files &middot; <b>5</b> songs &middot; from <b>2</b> music folders')) 'True'
+Test-That 'HTML: one group per song' ([regex]::Matches($html, '<tr class="g">').Count) 5
+Test-That 'HTML: one row per file' ([regex]::Matches($html, '<tr><td>').Count) 10
+$counts = ([ExtMix.HtmlReport]::Counts($rows) | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ','
+Test-That 'HTML: counts of each version' $counts (($rows | Group-Object Kind | Sort-Object { [ExtMix.Kinds]::Order($_.Name) } | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join ',')
+$gs = [ExtMix.HtmlReport]::Groups($rows); $glassKinds = ''
+for ($n = 0; $n -lt $gs.Count; $n++) { if ($gs[$n][0].Artist -eq 'Neon Harbour') { $glassKinds = ($gs[$n] | ForEach-Object { $_.VersionOrder }) -join ',' } }
+Test-That 'HTML: a group''s versions in the usual order (long kinds first)' $glassKinds (($glassKinds -split ',' | Sort-Object { [int]$_ }) -join ',')
+Test-That 'HTML: all three Glass City files in one group' ($glassKinds -split ',').Count 3
+Test-That 'HTML: groups A to Z' (([ExtMix.HtmlReport]::Groups($rows) | ForEach-Object { $_[0].SongName }) -join '|') 'Cat "Chase" <script>alert </script>|Glass City|Morning Tide|Paper Moons|Wire Garden'
+Test-That 'HTML: no folder paths' ($html.Contains('C:\Music')) 'False'
+Test-That 'HTML: nothing from the internet' ($html -match '(src|href)\s*=\s*"https?:') 'False'
+
 # --- The cache: save and load again ---
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("emf-cache-test-{0}.txt" -f [Guid]::NewGuid().ToString('N'))
 [ExtMix.Cache]::Save($tmp, [ExtMix.Track[]]$tracks)

@@ -19,7 +19,7 @@ Extended & 12-inch Mix Finder is a PowerShell/WPF app for Windows. Point it at y
 - **Details**: every version you have of the chosen song, longest first, with album, year and length.
 - **Play** in your usual player, **Open folder** with the file picked out, **Copy name**, and **Not a match** for a wrong guess (remembered; Settings puts it back).
 - **Check online** (optional, free): asks [MusicBrainz](https://musicbrainz.org) which recordings of the song exist and lists the ones longer than yours, with the release and year. Check one song, or every song on Radio edit only (one a second, as MusicBrainz asks). Results are kept and shown in the Online column. Nothing is sent unless you click it, and only the song name and artist.
-- **Export CSV** of a tab or of everything.
+- **Export** a tab or everything as a **spreadsheet (CSV)** or a **web page (HTML)**. The web page is a single file with every version grouped under its song, coloured version labels, counts of each kind, its own search box and sortable columns. It prints neatly, follows light or dark, and leaves out folder paths so it's safe to share.
 - **Light, dark or the same as Windows**, slim scroll bars, Help (F1) and About. It remembers the window's size and place.
 
 ## 🖼️ Screenshots
@@ -63,7 +63,7 @@ Double-click **Build.cmd** in the repo folder. It reads `build.json`, checks eve
 3. Click **Scan my music**. A big collection takes a while the first time; later scans are quick.
 4. Click the tabs: **Extended**, **12-inch**, **Remix**, **Dub & Instrumental** show what you have; **Radio edit only** shows the songs you only have short.
 5. Click a song to see every version of it; **Play** or **Open folder**.
-6. On **Radio edit only**, click **Check all online** (or **Check online** for one song) to see the longer versions that were released. **Export CSV...** makes a shopping list.
+6. On **Radio edit only**, click **Check all online** (or **Check online** for one song) to see the longer versions that were released. **Export...** makes a shopping list, as a spreadsheet or a web page.
 
 ## ⚙️ Configuration
 

@@ -17,6 +17,6 @@ First release.
 - Details pane: every version you have of the chosen song, longest first; double-click to play.
 - Play (your usual player, Enter or double-click), Open folder (file picked out in File Explorer), and a right-click menu with Copy name, Check online and Not a match (a file counts as an ordinary version; on Radio edit only, the song is hidden), remembered, with Put back in Settings.
 - Check online: asks MusicBrainz (free, no account) for recordings of the song and lists those at least 20 seconds longer than your longest copy, or named as a long version, with the release and year; one song, or every song on Radio edit only (one request a second, with a time estimate and Cancel). Results are kept for next time and shown in the Online column; Look on MusicBrainz opens the same search in the browser.
-- Export CSV... of this tab or of everything found.
+- Export... this tab or everything found, as a spreadsheet (CSV) or as a web page (HTML) with songs grouped, version labels, counts, search and sorting.
 - Turquoise colour (#1AA39A), Light / Dark / Follow Windows look, slim scroll bars, a solid multi-size taskbar icon (a 12-inch record), "Extended & 12-inch Mix Finder v1.00" in the title bar, the app's own message boxes, Help (F1), About, Settings that stay open after Save, and a window that remembers its size and place.
 - Settings and online results in %APPDATA%\Extended & 12-inch Mix Finder; the scan cache in %LOCALAPPDATA%\Extended & 12-inch Mix Finder. Starts blank: no music folder until you pick one.

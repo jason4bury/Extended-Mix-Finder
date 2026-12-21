@@ -103,7 +103,23 @@ $script:Window.Add_ContentRendered({
                             Save-TestShot 'shot-12inch.png'
                             Select-Tab 'all'
                         }
-                        6 { Save-TestShot 'shot-all.png'; Select-Tab 'radio' }
+                        6 {
+                            Save-TestShot 'shot-all.png'
+                            # Export: a web page and a spreadsheet of everything, without the Save box.
+                            $page = Join-Path $script:DataDir 'export-all.html'; $csv = Join-Path $script:DataDir 'export-all.csv'
+                            Export-SongList -All -Html -Path $page
+                            Export-SongList -All -Path $csv
+                            $h = [IO.File]::ReadAllText($page)
+                            Test-Check 'Export web page: 18 files in 9 songs' ($h.Contains('<b>18</b> files &middot; <b>9</b> songs &middot; from <b>1</b> music folder')) ''
+                            Test-Check 'Export web page: a row per file' ([regex]::Matches($h, '<tr><td>').Count -eq 18) "$([regex]::Matches($h, '<tr><td>').Count)"
+                            Test-Check 'Export web page: quotes in titles escaped' ($h.Contains('Glass City (12&quot; Mix)')) ''
+                            Test-Check 'Export spreadsheet: 18 rows' (@(Import-Csv -LiteralPath $csv).Count -eq 18) ''
+                            Select-Tab '12inch'
+                            $page12 = Join-Path $script:DataDir 'export-12inch.html'
+                            Export-SongList -Html -Path $page12
+                            Test-Check 'Export web page of a tab: 4 files' ([regex]::Matches([IO.File]::ReadAllText($page12), '<tr><td>').Count -eq 4) ''
+                            Select-Tab 'radio'
+                        }
                         7 {
                             Test-Check 'Radio tab: Check all online' ($ui.TxtCheck.Text -eq 'Check all online' -and $ui.ChkStrict.Visibility -eq 'Visible') $ui.TxtCheck.Text
                             $ui.GridSongs.SelectedIndex = 0

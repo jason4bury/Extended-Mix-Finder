@@ -499,6 +499,101 @@ namespace ExtMix {
         }
     }
 
+    /// <summary>Makes the Export web page: one self-contained .html file (its own CSS and a little script, nothing from the internet).</summary>
+    public static class HtmlReport {
+        public static string E(string s) { return WebUtility.HtmlEncode(s ?? ""); }
+
+        /// <summary>How many rows of each version, in the usual order: "extended=2", ...; only the ones found.</summary>
+        public static List<KeyValuePair<string, int>> Counts(IList<Track> rows) {
+            Dictionary<string, int> n = new Dictionary<string, int>();
+            foreach (Track t in rows) { int c; n.TryGetValue(t.Kind, out c); n[t.Kind] = c + 1; }
+            List<KeyValuePair<string, int>> list = new List<KeyValuePair<string, int>>();
+            foreach (string k in Kinds.Codes) { int c; if (n.TryGetValue(k, out c)) list.Add(new KeyValuePair<string, int>(k, c)); }
+            return list;
+        }
+
+        /// <summary>Rows grouped by song (same song by the same artist), songs A to Z, versions longest kind first.</summary>
+        public static List<List<Track>> Groups(IList<Track> rows) {
+            Dictionary<string, List<Track>> g = new Dictionary<string, List<Track>>();
+            List<string> order = new List<string>();
+            foreach (Track t in rows) {
+                string key = t.SongKey.Length > 0 ? t.SongKey : t.Path;
+                List<Track> l;
+                if (!g.TryGetValue(key, out l)) { l = new List<Track>(); g[key] = l; order.Add(key); }
+                l.Add(t);
+            }
+            List<List<Track>> all = order.Select(k => g[k].OrderBy(t => t.VersionOrder).ThenByDescending(t => t.Seconds).ToList()).ToList();
+            return all.OrderBy(l => SongOf(l[0]), StringComparer.CurrentCultureIgnoreCase).ThenBy(l => l[0].Artist, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+        static string SongOf(Track t) { return t.SongName.Length > 0 ? t.SongName : t.Display; }
+
+        public static string Build(IList<Track> rows, string heading, string shows, string madeOn, int folders, string appLine) {
+            List<List<Track>> groups = Groups(rows);
+            StringBuilder b = new StringBuilder();
+            b.Append("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+            b.Append("<title>").Append(E(heading + " - " + shows)).Append("</title>\n<style>\n").Append(Css).Append("</style>\n</head>\n<body>\n");
+            b.Append("<header><h1>").Append(E(heading)).Append("</h1><p>").Append(E(shows)).Append(" &middot; made ").Append(E(madeOn)).Append("</p></header>\n<main>\n");
+            b.Append("<section class=\"sum\"><p><b>").Append(rows.Count).Append("</b> ").Append(rows.Count == 1 ? "file" : "files")
+             .Append(" &middot; <b>").Append(groups.Count).Append("</b> ").Append(groups.Count == 1 ? "song" : "songs")
+             .Append(" &middot; from <b>").Append(folders).Append("</b> music ").Append(folders == 1 ? "folder" : "folders").Append("</p>\n<p class=\"chips\">");
+            foreach (KeyValuePair<string, int> c in Counts(rows))
+                b.Append("<span class=\"pill\" style=\"background:").Append(E(Kinds.Colour(c.Key))).Append("\">").Append(E(Kinds.Label(c.Key))).Append(" ").Append(c.Value).Append("</span> ");
+            b.Append("</p></section>\n");
+            b.Append("<div class=\"tools\"><input id=\"q\" type=\"search\" placeholder=\"Search songs, artists, albums or files\" aria-label=\"Search\"><button id=\"clear\" type=\"button\">Clear</button><span id=\"shown\"></span></div>\n");
+            b.Append("<table id=\"t\">\n<thead><tr><th data-k=\"0\">Song</th><th data-k=\"1\">Artist</th><th data-k=\"2\" class=\"n\">Year</th><th data-k=\"3\">Version</th><th data-k=\"4\" class=\"n\">Length</th><th data-k=\"5\">Album</th><th data-k=\"6\">Online</th><th data-k=\"7\">File</th></tr></thead>\n");
+            foreach (List<Track> g in groups) {
+                Track f = g[0];
+                b.Append("<tbody><tr class=\"g\"><td colspan=\"8\">").Append(E(SongOf(f))).Append(" <span>").Append(E(f.Artist)).Append(" &middot; ")
+                 .Append(g.Count).Append(g.Count == 1 ? " version" : " versions").Append("</span></td></tr>\n");
+                foreach (Track t in g) {
+                    b.Append("<tr><td>").Append(E(t.Display)).Append("</td><td>").Append(E(t.Artist))
+                     .Append("</td><td class=\"n\">").Append(E(t.Year))
+                     .Append("</td><td data-v=\"").Append(t.VersionOrder).Append("\"><span class=\"pill\" style=\"background:").Append(E(t.PillColour)).Append("\">").Append(E(t.Version)).Append("</span>")
+                     .Append("</td><td class=\"n\" data-v=\"").Append(Math.Round(t.Seconds).ToString(CultureInfo.InvariantCulture)).Append("\">").Append(E(t.Length))
+                     .Append("</td><td>").Append(E(t.Album)).Append("</td><td>").Append(E(t.Online))
+                     .Append("</td><td class=\"file\">").Append(E(t.FileName)).Append("</td></tr>\n");
+                }
+                b.Append("</tbody>\n");
+            }
+            b.Append("</table>\n<p id=\"none\" hidden>Nothing matches the search.</p>\n</main>\n<footer>").Append(E(appLine)).Append("</footer>\n<script>\n").Append(Js).Append("</script>\n</body>\n</html>\n");
+            return b.ToString();
+        }
+
+        const string Css = @":root{--page:#EFF6F5;--card:#FFFFFF;--ink:#101A19;--soft:#4A5056;--line:#D0E1DF;--band:#F4FAF9;--accent:#127A73;--head:#127A73}
+@media (prefers-color-scheme:dark){:root{--page:#0F1617;--card:#172122;--ink:#F2F4F5;--soft:#C8CDD2;--line:#2A3739;--band:#1B2728;--accent:#5FD4CB;--head:#127A73}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 'Segoe UI',system-ui,sans-serif}
+header{background:var(--head);color:#fff;padding:22px 32px;border-bottom:4px solid #1AA39A}header h1{margin:0;font-size:24px;font-weight:600}header p{margin:4px 0 0;opacity:.95}
+main{padding:20px 32px 32px}.sum p{margin:0 0 8px}.chips .pill{margin:0 4px 4px 0}
+.pill{display:inline-block;color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tools{display:flex;gap:8px;align-items:center;margin:16px 0 12px}#q{flex:0 1 380px;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+#clear{padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}#shown{color:var(--soft);margin-left:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px}
+th{text-align:left;color:var(--soft);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}th:hover{color:var(--accent)}
+th.up::after{content:' \25B2';color:var(--accent);font-size:10px}th.down::after{content:' \25BC';color:var(--accent);font-size:10px}
+td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.g td{background:var(--band);color:var(--accent);font-weight:600;padding-top:10px}tr.g span{color:var(--soft);font-weight:400}
+td.file{color:var(--soft);font-size:13px;word-break:break-all}td:nth-child(2){white-space:nowrap}footer{color:var(--soft);font-size:13px;padding:0 32px 24px}#none{color:var(--soft)}
+@media print{.tools{display:none}body{background:#fff;color:#000;font-size:11px}header{background:#127A73;-webkit-print-color-adjust:exact;print-color-adjust:exact}main,footer{padding-left:0;padding-right:0}tbody{break-inside:avoid}table{border:0}}
+";
+
+        const string Js = @"(function(){
+var q=document.getElementById('q'),t=document.getElementById('t'),shown=document.getElementById('shown'),none=document.getElementById('none');
+var bodies=[].slice.call(t.tBodies);
+function filter(){var w=q.value.toLowerCase().split(/\s+/).filter(Boolean),files=0,songs=0;
+bodies.forEach(function(b){var any=false;[].slice.call(b.rows).forEach(function(r){if(r.className=='g')return;
+var s=(b.rows[0].textContent+' '+r.textContent).toLowerCase(),ok=w.every(function(x){return s.indexOf(x)>=0});r.hidden=!ok;if(ok){any=true;files++}});
+b.hidden=!any;if(any)songs++});function pl(n,a,b){return n+' '+(n==1?a:b)}shown.textContent=w.length?pl(files,'file','files')+' in '+pl(songs,'song','songs')+(files==1?' matches':' match'):'';none.hidden=songs>0}
+q.addEventListener('input',filter);document.getElementById('clear').addEventListener('click',function(){q.value='';filter();q.focus()});
+function val(r,k){var c=r.cells[k];return c.hasAttribute('data-v')?parseFloat(c.getAttribute('data-v')):k==2?(parseInt(c.textContent,10)||0):c.textContent.toLowerCase()}
+function cmp(a,b){return typeof a=='number'?a-b:a.localeCompare(b)}
+[].slice.call(t.tHead.rows[0].cells).forEach(function(h){h.addEventListener('click',function(){var k=+h.getAttribute('data-k'),up=!h.classList.contains('up');
+[].slice.call(t.tHead.rows[0].cells).forEach(function(x){x.classList.remove('up','down')});h.classList.add(up?'up':'down');var d=up?1:-1;
+bodies.forEach(function(b){var rs=[].slice.call(b.rows,1);rs.sort(function(x,y){return d*cmp(val(x,k),val(y,k))});rs.forEach(function(r){b.appendChild(r)})});
+bodies.sort(function(x,y){return d*cmp(val(x.rows[1],k),val(y.rows[1],k))});bodies.forEach(function(b){t.appendChild(b)})})});
+})();
+";
+    }
+
     /// <summary>Reads tags with Windows' own property system (MP3, FLAC, M4A, WAV), plus a small Ogg Vorbis/Opus reader.</summary>
     public static class Tags {
         [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -1471,7 +1566,9 @@ Check online asks MusicBrainz (musicbrainz.org, a free music encyclopedia) which
 Results are kept, so they're there next time. The Online column says how many longer versions were found. Look on MusicBrainz opens the same search on the MusicBrainz website. Only the song name and artist are sent; nothing else leaves your PC, and nothing is sent unless you click Check online.
 
 EXPORT
-Export CSV... saves a spreadsheet (.csv) of what this tab is showing, or of everything found, with the song, artist, year, version, length, album, file, folder and the online result.
+Export... saves what this tab is showing, or everything found, in one of two ways:
+- As a spreadsheet (CSV): the song, artist, year, version, length, album, file, folder and the online result, one row per file.
+- As a web page (HTML): one file that opens in any web browser, with every version grouped under its song, coloured version labels and counts of each kind. It has its own search box and you can click a column heading to sort. It prints neatly too, and follows your browser's light or dark look. Folder paths are left out, so it's safe to share. After saving, you can open it straight away.
 
 KEYBOARD
 F1: this Help. Ctrl+F: the search box. Esc in the search box: clear it. Enter: play the chosen song.
@@ -1937,12 +2034,15 @@ STYLES
                   <Button x:Name="BtnCheck" IsEnabled="False">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE774;" Style="{StaticResource IconText}"/><TextBlock x:Name="TxtCheck" Text="Check online"/></StackPanel>
                   </Button>
-                  <Button x:Name="BtnExport" IsEnabled="False" ToolTip="Save a .csv spreadsheet of this tab or of everything">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" Style="{StaticResource IconText}"/><TextBlock Text="Export CSV..."/></StackPanel>
+                  <Button x:Name="BtnExport" IsEnabled="False" ToolTip="Save this tab or everything as a spreadsheet (.csv) or a web page (.html)">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" Style="{StaticResource IconText}"/><TextBlock Text="Export..."/></StackPanel>
                     <Button.ContextMenu>
                       <ContextMenu x:Name="MnuExport">
-                        <MenuItem x:Name="MnuExportTab" Header="What this tab is showing"/>
-                        <MenuItem x:Name="MnuExportAll" Header="Everything found"/>
+                        <MenuItem x:Name="MnuExportTab" Header="This tab as a spreadsheet (CSV)"/>
+                        <MenuItem x:Name="MnuExportAll" Header="Everything as a spreadsheet (CSV)"/>
+                  <Separator/>
+                  <MenuItem x:Name="MnuHtmlTab" Header="This tab as a web page (HTML)"/>
+                  <MenuItem x:Name="MnuHtmlAll" Header="Everything as a web page (HTML)"/>
                       </ContextMenu>
                     </Button.ContextMenu>
                   </Button>
@@ -2370,23 +2470,40 @@ function Watch-Online {
 }
 
 # ---------------------------------------------------------------------------
-#  Export CSV
+#  Export (CSV spreadsheet or web page)
 # ---------------------------------------------------------------------------
-function Export-SongList([switch]$All) {
+function Export-SongList {
+    <# Saves this tab (or everything) as a .csv spreadsheet or, with -Html, a self-contained .html page. -Path skips the Save box (tests). #>
+    param([switch]$All, [switch]$Html, [string]$Path)
     $rows = if ($All) { $script:Library.Filter('all', '', [string[]]@(), $false) } else { @($script:UI.GridSongs.Items) }
     if (-not @($rows).Count) { Set-Status 'Nothing to export.' 'Warn'; return }
-    $dlg = New-Object Microsoft.Win32.SaveFileDialog
-    $dlg.Title = 'Export CSV'
-    $dlg.Filter = 'CSV spreadsheet (*.csv)|*.csv'
-    $what = if ($All) { 'Everything' } else { $script:TabNames[$script:Tab] -replace '&', 'and' }
-    $dlg.FileName = "Mix Finder - $what - $((Get-Date).ToString('yyyy-MM-dd')).csv"
-    $dlg.InitialDirectory = [Environment]::GetFolderPath('MyDocuments')
-    if (-not $dlg.ShowDialog($script:Window)) { return }
-    $out = foreach ($t in $rows) {
-        [pscustomobject][ordered]@{ Song = $t.Display; Artist = $t.Artist; Year = $t.Year; Version = $t.Version; Length = $t.Length; Album = $t.Album; File = $t.FileName; Folder = $t.Folder; Online = $t.Online }
+    $what = if ($All) { 'Everything' } else { $script:TabNames[$script:Tab] }
+    if (-not $Path) {
+        $dlg = New-Object Microsoft.Win32.SaveFileDialog
+        $dlg.Title = if ($Html) { 'Export a web page' } else { 'Export a spreadsheet' }
+        $dlg.Filter = if ($Html) { 'Web page (*.html)|*.html' } else { 'CSV spreadsheet (*.csv)|*.csv' }
+        $dlg.FileName = "Mix Finder - $($what -replace '&', 'and') - $((Get-Date).ToString('yyyy-MM-dd')).$(if ($Html) { 'html' } else { 'csv' })"
+        $dlg.InitialDirectory = [Environment]::GetFolderPath('MyDocuments')
+        if (-not $dlg.ShowDialog($script:Window)) { return }
+        $Path = $dlg.FileName
     }
-    $out | Export-Csv -LiteralPath $dlg.FileName -NoTypeInformation -Encoding UTF8
-    Set-Status "Saved $(Get-Plural @($rows).Count 'row' 'rows') to $($dlg.FileName)" 'Good'
+    if ($Html) {
+        $shows = if ($All) { 'Everything found' } else { $what }
+        if (-not $All -and $script:UI.TxtSearch.Text.Trim()) { $shows += " (search: $($script:UI.TxtSearch.Text.Trim()))" }
+        $page = [ExtMix.HtmlReport]::Build([ExtMix.Track[]]@($rows), $script:AppName, $shows, (Get-Date).ToString('d MMMM yyyy, HH:mm'),
+            @(Get-Folders).Count, "Made with $script:AppName v$script:AppVersion  $script:Dot  $script:RepoUrl")
+        [IO.File]::WriteAllText($Path, $page, (New-Object Text.UTF8Encoding $false))
+    } else {
+        $out = foreach ($t in $rows) {
+            [pscustomobject][ordered]@{ Song = $t.Display; Artist = $t.Artist; Year = $t.Year; Version = $t.Version; Length = $t.Length; Album = $t.Album; File = $t.FileName; Folder = $t.Folder; Online = $t.Online }
+        }
+        $out | Export-Csv -LiteralPath $Path -NoTypeInformation -Encoding UTF8
+    }
+    Set-Status "Saved $(Get-Plural @($rows).Count 'row' 'rows') to $Path" 'Good'
+    if ($Html -and -not $PSBoundParameters.ContainsKey('Path') -and
+        (Show-AppMessage "Saved the web page:`n$Path`n`nOpen it now?" -YesText 'Open it' -NoText 'Not now')) {
+        Start-Process -FilePath $Path
+    }
 }
 #endregion SCREEN
 
@@ -2400,7 +2517,7 @@ try {
     $ui = @{}
     foreach ($n in 'BtnFolders', 'TxtFoldersButton', 'BtnScan', 'ImgLogo', 'BtnSettings', 'BtnHelp', 'BtnAbout', 'TxtCounts', 'PanelBusy', 'BarBusy', 'BtnCancel', 'TxtStatus',
                    'BtnClearSearch', 'TxtSearch', 'TxtSearchHint', 'TabAll', 'TabExtended', 'Tab12', 'TabRemix', 'TabDub', 'TabRadio',
-                   'TxtShown', 'BtnPlay', 'BtnOpenFolder', 'BtnCheck', 'TxtCheck', 'BtnExport', 'MnuExport', 'MnuExportTab', 'MnuExportAll', 'ChkStrict',
+                   'TxtShown', 'BtnPlay', 'BtnOpenFolder', 'BtnCheck', 'TxtCheck', 'BtnExport', 'MnuExport', 'MnuExportTab', 'MnuExportAll', 'MnuHtmlTab', 'MnuHtmlAll', 'ChkStrict',
                    'GridSongs', 'MnuSong', 'MnuPlay', 'MnuFolder', 'MnuCopy', 'MnuCheck', 'MnuIgnore', 'PanelWelcome', 'ImgBig', 'TxtWelcome', 'BtnWelcome', 'TxtEmpty',
                    'TxtNoDetails', 'PanelDetails', 'TxtDetSong', 'TxtDetArtist', 'TxtDetHave', 'LstVersions', 'BtnCheckOne', 'TxtOnline', 'LstOnline', 'LnkMusicBrainz') {
         $ui[$n] = $window.FindName($n)
@@ -2485,6 +2602,8 @@ try {
     $ui.BtnExport.Add_Click({ $ui.MnuExport.PlacementTarget = $ui.BtnExport; $ui.MnuExport.Placement = 'Top'; $ui.MnuExport.IsOpen = $true })
     $ui.MnuExportTab.Add_Click({ Invoke-Safely { Export-SongList } })
     $ui.MnuExportAll.Add_Click({ Invoke-Safely { Export-SongList -All } })
+    $ui.MnuHtmlTab.Add_Click({ Invoke-Safely { Export-SongList -Html } })
+    $ui.MnuHtmlAll.Add_Click({ Invoke-Safely { Export-SongList -All -Html } })
     $ui.LstVersions.Add_MouseDoubleClick({ Invoke-Safely { if ($ui.LstVersions.SelectedItem) { Invoke-Play $ui.LstVersions.SelectedItem } } })
     $ui.LnkMusicBrainz.Add_RequestNavigate({ param($s, $e) Start-Process $e.Uri.AbsoluteUri; $e.Handled = $true })
 
