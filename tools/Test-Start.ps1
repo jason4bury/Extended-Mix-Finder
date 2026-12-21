@@ -37,6 +37,15 @@ function Show-TestDialog([scriptblock]$Open, [string]$Name) {
                 $w = @($script:Window.OwnedWindows)[-1]
                 Save-TestShot $script:TestShotName $w
                 Test-Check "Window opens: $script:TestShotName" $true $w.Title
+                # List text must use the look's own text colour (not Windows black on a dark list).
+                $want = '#FF' + $script:Palette['Ink'].TrimStart('#')
+                foreach ($name in 'LstFolders', 'LstFiles', 'LstSongs') {
+                    $lb = $w.FindName($name)
+                    if ($lb -and $lb.Items.Count) {
+                        $got = @($lb.Items | ForEach-Object { $_.Foreground.ToString() } | Where-Object { $_ -ne $want })
+                        Test-Check "$name text uses the look's text colour" ($got.Count -eq 0) "$($lb.Items.Count) items, want $want, other: $($got -join ',')"
+                    }
+                }
                 $w.Close()
             } catch { Test-Check "Window opens: $script:TestShotName" $false $_.Exception.Message }
         })

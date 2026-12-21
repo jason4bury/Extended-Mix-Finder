@@ -1086,15 +1086,15 @@ function Get-Mix([string]$A, [string]$B, [double]$Part) {
     return '#{0:X2}{1:X2}{2:X2}' -f (& $m $ca.R $cb.R), (& $m $ca.G $cb.G), (& $m $ca.B $cb.B)
 }
 $tint = if ($script:Dark) {
-    @{ Accent = (Get-Mix $script:AccentColour '#FFFFFF' 0.75); Select = (Get-Mix $script:AccentColour '#0F1617' 0.38); Hover = (Get-Mix $script:AccentColour '#0F1617' 0.16); Band = (Get-Mix $script:AccentColour '#0F1617' 0.06) }
+    @{ Accent = '#5FD4CB'; Select = (Get-Mix $script:AccentColour '#0F1617' 0.38); Hover = (Get-Mix $script:AccentColour '#0F1617' 0.16); Band = (Get-Mix $script:AccentColour '#0F1617' 0.06) }
 } else {
     @{ Accent = $script:FillColour; Select = (Get-Mix $script:AccentColour '#FFFFFF' 0.2); Hover = (Get-Mix $script:AccentColour '#FFFFFF' 0.08); Band = (Get-Mix $script:AccentColour '#FFFFFF' 0.04) }
 }
 $script:Palette = if ($script:Dark) {
-    @{ Page = '#0F1617'; Card = '#172122'; Line = '#2A3739'; Ink = '#E2EEEE'; Soft = '#93A9A9'; AccentInk = '#FFFFFF'
+    @{ Page = '#0F1617'; Card = '#172122'; Line = '#2A3739'; Ink = '#F2F4F5'; Soft = '#C8CDD2'; AccentInk = '#FFFFFF'
        Field = '#0C1213'; Good = '#5CC79A'; Warn = '#E8A93E'; Bad = '#F07178' }
 } else {
-    @{ Page = '#EFF6F5'; Card = '#FFFFFF'; Line = '#D0E1DF'; Ink = '#122523'; Soft = '#4F6866'; AccentInk = '#FFFFFF'
+    @{ Page = '#EFF6F5'; Card = '#FFFFFF'; Line = '#D0E1DF'; Ink = '#101A19'; Soft = '#4A5056'; AccentInk = '#FFFFFF'
        Field = '#FFFFFF'; Good = '#1F7A4D'; Warn = '#9A5B00'; Bad = '#B3261E' }
 }
 foreach ($k in $tint.Keys) { $script:Palette[$k] = $tint[$k] }
@@ -1233,6 +1233,7 @@ $script:Styles = @'
           <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.5"/></Trigger>
         </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style TargetType="ListBox"><Setter Property="Foreground" Value="{Ink}"/></Style>
     <Style TargetType="ListBoxItem">
       <Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Foreground" Value="{Ink}"/><Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
@@ -1268,7 +1269,7 @@ $script:Styles = @'
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{Hover}"/></Trigger>
           <Trigger Property="IsChecked" Value="True">
             <Setter TargetName="B" Property="Background" Value="{Fill}"/><Setter TargetName="B" Property="BorderBrush" Value="{Fill}"/>
-            <Setter Property="Foreground" Value="{AccentInk}"/>
+            <Setter Property="Foreground" Value="{AccentInk}"/><Setter Property="FontWeight" Value="SemiBold"/>
           </Trigger>
         </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -1324,7 +1325,7 @@ $script:Styles = @'
       <Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="9,2,9,3"/><Setter Property="HorizontalAlignment" Value="Left"/><Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="PillText" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="Bold"/>
     </Style>
 '@
 
