@@ -100,6 +100,14 @@ $script:Window.Add_ContentRendered({
                         5 {
                             Test-Check 'Details: three versions of Glass City' ($ui.LstVersions.Items.Count -eq 3 -and $ui.TxtDetSong.Text -eq 'Glass City') "$($ui.LstVersions.Items.Count) / $($ui.TxtDetSong.Text)"
                             Test-Check 'Play and Open folder on' ($ui.BtnPlay.IsEnabled -and $ui.BtnOpenFolder.IsEnabled) ''
+                            # The clicked row must show the highlight, not the normal or striped row colour.
+                            $ui.GridSongs.UpdateLayout()
+                            $selRow = $ui.GridSongs.ItemContainerGenerator.ContainerFromItem($ui.GridSongs.SelectedItem)
+                            $other = $ui.GridSongs.ItemContainerGenerator.ContainerFromIndex($(if ($ui.GridSongs.SelectedIndex -eq 0) { 1 } else { 0 }))
+                            $want = '#FF' + $script:Palette['Select'].TrimStart('#')
+                            Test-Check 'Clicked row is highlighted' ($selRow -and $selRow.Background.ToString() -eq $want -and $other.Background.ToString() -ne $want) "$(if ($selRow) { $selRow.Background }) vs $(if ($other) { $other.Background }), want $want"
+                            $ui.GridSongs.Focus() | Out-Null; $ui.TxtSearch.Focus() | Out-Null
+                            Test-Check 'Highlight stays when the list loses focus' ($selRow.Background.ToString() -eq $want) "$($selRow.Background)"
                             Save-TestShot 'shot-12inch.png'
                             Select-Tab 'all'
                         }

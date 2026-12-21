@@ -559,8 +559,8 @@ namespace ExtMix {
             return b.ToString();
         }
 
-        const string Css = @":root{--page:#EFF6F5;--card:#FFFFFF;--ink:#101A19;--soft:#4A5056;--line:#D0E1DF;--band:#F4FAF9;--accent:#127A73;--head:#127A73}
-@media (prefers-color-scheme:dark){:root{--page:#0F1617;--card:#172122;--ink:#F2F4F5;--soft:#C8CDD2;--line:#2A3739;--band:#1B2728;--accent:#5FD4CB;--head:#127A73}}
+        const string Css = @":root{--page:#EFF6F5;--card:#FFFFFF;--ink:#101A19;--soft:#4A5056;--line:#D0E1DF;--band:#F4FAF9;--accent:#127A73;--head:#127A73;--sel:#B6E2DF}
+@media (prefers-color-scheme:dark){:root{--page:#0F1617;--card:#172122;--ink:#F2F4F5;--soft:#C8CDD2;--line:#2A3739;--band:#1B2728;--accent:#5FD4CB;--head:#127A73;--sel:#145753}}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 'Segoe UI',system-ui,sans-serif}
 header{background:var(--head);color:#fff;padding:22px 32px;border-bottom:4px solid #1AA39A}header h1{margin:0;font-size:24px;font-weight:600}header p{margin:4px 0 0;opacity:.95}
 main{padding:20px 32px 32px}.sum p{margin:0 0 8px}.chips .pill{margin:0 4px 4px 0}
@@ -571,6 +571,7 @@ table{width:100%;border-collapse:collapse;background:var(--card);border:1px soli
 th{text-align:left;color:var(--soft);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}th:hover{color:var(--accent)}
 th.up::after{content:' \25B2';color:var(--accent);font-size:10px}th.down::after{content:' \25BC';color:var(--accent);font-size:10px}
 td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:not(.g){cursor:pointer}tbody tr:not(.g):hover td{background:var(--band)}tbody tr.sel td,tbody tr.sel:hover td{background:var(--sel)}
 tr.g td{background:var(--band);color:var(--accent);font-weight:600;padding-top:10px}tr.g span{color:var(--soft);font-weight:400}
 td.file{color:var(--soft);font-size:13px;word-break:break-all}td:nth-child(2){white-space:nowrap}footer{color:var(--soft);font-size:13px;padding:0 32px 24px}#none{color:var(--soft)}
 @media print{.tools{display:none}body{background:#fff;color:#000;font-size:11px}header{background:#127A73;-webkit-print-color-adjust:exact;print-color-adjust:exact}main,footer{padding-left:0;padding-right:0}tbody{break-inside:avoid}table{border:0}}
@@ -583,7 +584,8 @@ function filter(){var w=q.value.toLowerCase().split(/\s+/).filter(Boolean),files
 bodies.forEach(function(b){var any=false;[].slice.call(b.rows).forEach(function(r){if(r.className=='g')return;
 var s=(b.rows[0].textContent+' '+r.textContent).toLowerCase(),ok=w.every(function(x){return s.indexOf(x)>=0});r.hidden=!ok;if(ok){any=true;files++}});
 b.hidden=!any;if(any)songs++});function pl(n,a,b){return n+' '+(n==1?a:b)}shown.textContent=w.length?pl(files,'file','files')+' in '+pl(songs,'song','songs')+(files==1?' matches':' match'):'';none.hidden=songs>0}
-q.addEventListener('input',filter);document.getElementById('clear').addEventListener('click',function(){q.value='';filter();q.focus()});
+q.addEventListener('input',filter);
+t.addEventListener('click',function(e){var r=e.target.closest('tr');if(!r||!r.parentNode||r.parentNode.tagName!='TBODY'||r.className=='g')return;var was=r.classList.contains('sel');[].slice.call(t.querySelectorAll('tr.sel')).forEach(function(x){x.classList.remove('sel')});if(!was)r.classList.add('sel')});document.getElementById('clear').addEventListener('click',function(){q.value='';filter();q.focus()});
 function val(r,k){var c=r.cells[k];return c.hasAttribute('data-v')?parseFloat(c.getAttribute('data-v')):k==2?(parseInt(c.textContent,10)||0):c.textContent.toLowerCase()}
 function cmp(a,b){return typeof a=='number'?a-b:a.localeCompare(b)}
 [].slice.call(t.tHead.rows[0].cells).forEach(function(h){h.addEventListener('click',function(){var k=+h.getAttribute('data-k'),up=!h.classList.contains('up');
@@ -1181,9 +1183,9 @@ function Get-Mix([string]$A, [string]$B, [double]$Part) {
     return '#{0:X2}{1:X2}{2:X2}' -f (& $m $ca.R $cb.R), (& $m $ca.G $cb.G), (& $m $ca.B $cb.B)
 }
 $tint = if ($script:Dark) {
-    @{ Accent = '#5FD4CB'; Select = (Get-Mix $script:AccentColour '#0F1617' 0.38); Hover = (Get-Mix $script:AccentColour '#0F1617' 0.16); Band = (Get-Mix $script:AccentColour '#0F1617' 0.06) }
+    @{ Accent = '#5FD4CB'; Select = (Get-Mix $script:AccentColour '#0F1617' 0.46); Hover = (Get-Mix $script:AccentColour '#0F1617' 0.16); Band = (Get-Mix $script:AccentColour '#0F1617' 0.06) }
 } else {
-    @{ Accent = $script:FillColour; Select = (Get-Mix $script:AccentColour '#FFFFFF' 0.2); Hover = (Get-Mix $script:AccentColour '#FFFFFF' 0.08); Band = (Get-Mix $script:AccentColour '#FFFFFF' 0.04) }
+    @{ Accent = $script:FillColour; Select = (Get-Mix $script:AccentColour '#FFFFFF' 0.32); Hover = (Get-Mix $script:AccentColour '#FFFFFF' 0.08); Band = (Get-Mix $script:AccentColour '#FFFFFF' 0.04) }
 }
 $script:Palette = if ($script:Dark) {
     @{ Page = '#0F1617'; Card = '#172122'; Line = '#2A3739'; Ink = '#F2F4F5'; Soft = '#C8CDD2'; AccentInk = '#FFFFFF'
@@ -1568,7 +1570,7 @@ Results are kept, so they're there next time. The Online column says how many lo
 EXPORT
 Export... saves what this tab is showing, or everything found, in one of two ways:
 - As a spreadsheet (CSV): the song, artist, year, version, length, album, file, folder and the online result, one row per file.
-- As a web page (HTML): one file that opens in any web browser, with every version grouped under its song, coloured version labels and counts of each kind. It has its own search box and you can click a column heading to sort. It prints neatly too, and follows your browser's light or dark look. Folder paths are left out, so it's safe to share. After saving, you can open it straight away.
+- As a web page (HTML): one file that opens in any web browser, with every version grouped under its song, coloured version labels and counts of each kind. It has its own search box, you can click a column heading to sort, and clicking a row highlights it. It prints neatly too, and follows your browser's light or dark look. Folder paths are left out, so it's safe to share. After saving, you can open it straight away.
 
 KEYBOARD
 F1: this Help. Ctrl+F: the search box. Esc in the search box: clear it. Enter: play the chosen song.
@@ -1937,6 +1939,7 @@ STYLES
     <Style TargetType="DataGridRow">
       <Setter Property="Foreground" Value="{Ink}"/><Setter Property="Background" Value="Transparent"/>
       <Style.Triggers>
+        <Trigger Property="ItemsControl.AlternationIndex" Value="1"><Setter Property="Background" Value="{Band}"/></Trigger>
         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Hover}"/></Trigger>
         <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{Select}"/></Trigger>
       </Style.Triggers>
@@ -2052,7 +2055,7 @@ STYLES
             </Border>
             <Grid>
               <DataGrid x:Name="GridSongs" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="None"
-                        Background="Transparent" RowBackground="Transparent" AlternatingRowBackground="{Band}" BorderThickness="0" Foreground="{Ink}"
+                        Background="Transparent" AlternationCount="2" BorderThickness="0" Foreground="{Ink}"
                         SelectionMode="Single" SelectionUnit="FullRow" CanUserResizeRows="False" CanUserAddRows="False" CanUserDeleteRows="False"
                         CanUserReorderColumns="True" RowHeight="36" EnableRowVirtualization="True" EnableColumnVirtualization="True"
                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" HorizontalScrollBarVisibility="Auto"
