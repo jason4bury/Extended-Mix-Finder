@@ -1,0 +1,22 @@
+{
+  "AppName": "Extended & 12-inch Mix Finder",
+  "Slug": "Extended-Mix-Finder",
+  "EntryScript": "src\\Extended-Mix-Finder.ps1",
+  "Icon": "assets\\Extended-Mix-Finder.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for finding extended, 12-inch and remix versions in your music collection",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Extended-Mix-Finder.ps1": "src\\Extended-Mix-Finder.ps1",
+      "New-ExtendedMixFinderShortcut.ps1": "src\\New-ExtendedMixFinderShortcut.ps1",
+      "Extended & 12-inch Mix Finder.cmd": "release\\Extended & 12-inch Mix Finder.cmd",
+      "assets\\Extended-Mix-Finder.ico": "assets\\Extended-Mix-Finder.ico",
+      "assets\\Extended-Mix-Finder.png": "assets\\Extended-Mix-Finder.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-ExtendedMixFinderShortcut.ps1"
+  }
+}
