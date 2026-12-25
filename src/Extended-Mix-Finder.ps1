@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Extended & 12-inch Mix Finder v<version>".
 $script:AppName     = 'Extended & 12-inch Mix Finder'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for finding extended, 12-inch and remix versions in your music collection'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Extended-Mix-Finder'
@@ -1560,7 +1560,7 @@ Click a song to see every version of it you have, longest first, with its length
 
 PLAY, OPEN FOLDER AND THE RIGHT-CLICK MENU
 Play (or double-click, or Enter) plays the file in your usual music player. Open folder opens its folder in File Explorer with the file picked out.
-Right-click a song for Play, Open folder, Copy name (copies "Artist - Title"), Check online and Not a match.
+Right-click a song for Play, Open folder, Copy name (copies "Artist - Title"), Check online for longer versions (the same as Check online) and Not a match.
 Not a match: on the version tabs, it means the file isn't really the version it was taken for, so it counts as an ordinary version from then on. On Radio edit only, it hides the song from that tab (for songs you don't want a longer version of). Both are remembered; Settings lists them, and Put back undoes them.
 
 CHECK ONLINE
@@ -1568,7 +1568,7 @@ Check online asks MusicBrainz (musicbrainz.org, a free music encyclopedia) which
 Results are kept, so they're there next time. The Online column says how many longer versions were found. Look on MusicBrainz opens the same search on the MusicBrainz website. Only the song name and artist are sent; nothing else leaves your PC, and nothing is sent unless you click Check online.
 
 EXPORT
-Export... saves what this tab is showing, or everything found, in one of two ways:
+Export... saves what this tab is showing, or everything found, in one of two ways. Its menu has This tab as a spreadsheet (CSV), Everything as a spreadsheet (CSV), This tab as a web page (HTML) and Everything as a web page (HTML):
 - As a spreadsheet (CSV): the song, artist, year, version, length, album, file, folder and the online result, one row per file.
 - As a web page (HTML): one file that opens in any web browser, with every version grouped under its song, coloured version labels and counts of each kind. It has its own search box, you can click a column heading to sort, and clicking a row highlights it. It prints neatly too, and follows your browser's light or dark look. Folder paths are left out, so it's safe to share. After saving, you can open it straight away.
 
