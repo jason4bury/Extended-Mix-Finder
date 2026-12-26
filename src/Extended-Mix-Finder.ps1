@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Extended & 12-inch Mix Finder v<version>".
 $script:AppName     = 'Extended & 12-inch Mix Finder'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for finding extended, 12-inch and remix versions in your music collection'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Extended-Mix-Finder'
@@ -427,7 +427,7 @@ namespace ExtMix {
             try {
                 DirectoryInfo album = Directory.GetParent(path);
                 if (album != null && album.Parent != null) artist = album.Parent.Name;
-            } catch (Exception) { }
+            } catch (Exception) { /* no folder above: the artist is left blank */ }
             return new string[] { artist, name };
         }
     }
@@ -626,9 +626,9 @@ bodies.sort(function(x,y){return d*cmp(val(x.rows[1],k),val(y.rows[1],k))});bodi
         public static Track Read(FileInfo fi) {
             Track t = new Track();
             t.Path = fi.FullName; t.Size = fi.Length; t.Ticks = fi.LastWriteTimeUtc.Ticks;
-            try { ReadShell(t); } catch (Exception) { }
+            try { ReadShell(t); } catch (Exception) { /* Windows can't read its details: the file name is used */ }
             if (fi.Extension.Equals(".ogg", StringComparison.OrdinalIgnoreCase) && (t.Title.Length == 0 || t.Seconds <= 0)) {
-                try { ReadOgg(t); } catch (Exception) { }
+                try { ReadOgg(t); } catch (Exception) { /* not an Ogg file that can be read: left as it is */ }
             }
             t.FromTags = t.Title.Length > 0;
             t.Work();
@@ -759,7 +759,7 @@ bodies.sort(function(x,y){return d*cmp(val(x.rows[1],k),val(y.rows[1],k))});bodi
                     t.Artist = f[5]; t.Title = f[6]; t.Album = f[7]; t.FromTags = f[8] == "1";
                     t.Work();
                     d[t.Path] = t;
-                } catch (Exception) { }
+                } catch (Exception) { /* a damaged cache line: that file is read again */ }
             }
             return d;
         }
@@ -842,7 +842,7 @@ bodies.sort(function(x,y){return d*cmp(val(x.rows[1],k),val(y.rows[1],k))});bodi
                         t.Path = fi.FullName;
                         got[i] = t;
                     } else {
-                        try { got[i] = Tags.Read(fi); } catch (Exception) { }
+                        try { got[i] = Tags.Read(fi); } catch (Exception) { /* a file that can't be read is left out (runs for every file, so not logged) */ }
                         Interlocked.Increment(ref fresh); Fresh = fresh;
                     }
                     Done = Interlocked.Increment(ref done);
@@ -1170,7 +1170,7 @@ function Test-DarkLook {
         'Light' { return $false }
         default {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }   # no Windows look setting to read: use the light look
         }
     }
 }

@@ -6,7 +6,7 @@
 
 Find the extended, 12-inch and remix versions in your music, and the ones you're missing.
 
-![Version](https://img.shields.io/badge/version-v1.01-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Extended-Mix-Finder)
+![Version](https://img.shields.io/badge/version-v1.02-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Extended-Mix-Finder)
 
 ## ✨ Features
 
@@ -39,7 +39,7 @@ Extended & 12-inch Mix Finder is a PowerShell/WPF app for Windows. Point it at y
 
 ## 📦 Installation
 
-1. Download `Extended-Mix-Finder-v1.01.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Extended-Mix-Finder-v1.02.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Extended & 12-inch Mix Finder.cmd** in the unzipped folder. It makes an **Extended & 12-inch Mix Finder** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.
