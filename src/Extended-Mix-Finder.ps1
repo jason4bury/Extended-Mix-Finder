@@ -1188,10 +1188,10 @@ $tint = if ($script:Dark) {
     @{ Accent = $script:FillColour; Select = (Get-Mix $script:AccentColour '#FFFFFF' 0.32); Hover = (Get-Mix $script:AccentColour '#FFFFFF' 0.08); Band = (Get-Mix $script:AccentColour '#FFFFFF' 0.04) }
 }
 $script:Palette = if ($script:Dark) {
-    @{ Page = '#0F1617'; Card = '#172122'; Line = '#2A3739'; Ink = '#F2F4F5'; Soft = '#C8CDD2'; AccentInk = '#FFFFFF'
+    @{ Page = '#0F1617'; Card = '#172122'; Line = '#2A3739'; ScrollThumb = '#2A3739'; Ink = '#F2F4F5'; Soft = '#C8CDD2'; AccentInk = '#FFFFFF'
        Field = '#0C1213'; Good = '#5CC79A'; Warn = '#E8A93E'; Bad = '#F07178' }
 } else {
-    @{ Page = '#EFF6F5'; Card = '#FFFFFF'; Line = '#D0E1DF'; Ink = '#101A19'; Soft = '#4A5056'; AccentInk = '#FFFFFF'
+    @{ Page = '#EFF6F5'; Card = '#FFFFFF'; Line = '#D0E1DF'; ScrollThumb = '#828D90'; Ink = '#101A19'; Soft = '#4A5056'; AccentInk = '#FFFFFF'
        Field = '#FFFFFF'; Good = '#1F7A4D'; Warn = '#9A5B00'; Bad = '#B3261E' }
 }
 foreach ($k in $tint.Keys) { $script:Palette[$k] = $tint[$k] }
@@ -1268,7 +1268,7 @@ $script:Styles = @'
     </Style>
     <Style x:Key="BuThumb" TargetType="Thumb">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Thumb">
-        <Border x:Name="T" CornerRadius="4" Background="{Line}"/>
+        <Border x:Name="T" CornerRadius="4" Background="{ScrollThumb}"/>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="Background" Value="{Soft}"/></Trigger>
           <Trigger Property="IsDragging" Value="True"><Setter TargetName="T" Property="Background" Value="{Accent}"/></Trigger>
