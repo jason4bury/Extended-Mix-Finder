@@ -33,7 +33,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Extended & 12-inch Mix Finder v<version>".
 $script:AppName     = 'Extended & 12-inch Mix Finder'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for finding extended, 12-inch and remix versions in your music collection'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Extended-Mix-Finder'
@@ -1519,98 +1519,161 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
-Extended & 12-inch Mix Finder looks through your music for the longer and special versions of songs: extended versions, 12-inch mixes, maxi-single versions, club mixes, remixes, dubs and instrumentals. It puts every version of the same song by the same artist together, and shows you the songs you only have a short version of, so you know which ones to look out for. Your music files are never changed, moved or deleted.
-
-GETTING STARTED
+=== Getting started
+## What it does
+Extended & 12-inch Mix Finder looks through your music for the longer and special versions of songs: extended versions, 12-inch mixes, maxi-single versions, club mixes, remixes, dubs and instrumentals.
+It puts every version of the same song by the same artist together, and shows you the songs you only have a short version of, so you know which ones to look out for. Your music files are never changed, moved or deleted.
+## First time
 1. Click Music folders... and add the folders your music is in (Add folder... opens Windows' own folder picker). Remove folder takes one off the list; nothing on your PC is touched.
 2. Click Scan my music. It reads every MP3, FLAC, M4A, WAV and OGG file in those folders and the folders inside them. A big collection takes a while the first time; Cancel stops it.
 3. Click the tabs to see what was found.
+## Scanning again
 The next scan is much quicker: only new and changed files are read again, the rest come from what was read last time. When you start the app, what was found last time is shown straight away; scan again after adding music.
 
-HOW IT KNOWS WHICH VERSION A FILE IS
+=== How versions are found
+## Reading your files
 It reads each file's title, artist, album, year and length from its tags (with Windows' own tag reader; OGG files with its own). Files with no tags use the file name, such as "Artist - Title (12'' Mix).mp3", or the Artist\Album\ folders.
+## The version words
 It looks for version words in the brackets of the title and the file name, and after a " - " in the title, so a song called "Club Tropicana" or "Radio Ga Ga" isn't mistaken for a club mix or a radio edit:
-  Extended: extended version, extended mix, long version, full length, disco mix.
-  12-inch: 12", 12'', 12 inch, 12-inch, 12in, twelve inch.
-  Maxi: maxi version, maxi-single.
-  Club mix: club mix, club version, dance mix.
-  Remix: remix, a named mix or edit such as "(Shep Pettibone Mix)", re-edit, rework, megamix.
-  Dub and Instrumental: dub, instrumental, backing track.
-  Radio edit: radio edit, radio version, single version, single edit, 7", 7 inch, short version, or just "(Edit)".
-  Standard: anything else (remastered, live, album version, "Original Mix" and so on).
-An album named like a 12-inch or extended collection ("12'' Mixes", "Extended Versions", "Maxi-Single") counts too, when the title itself says nothing.
-Longer: a file with no version words that is much longer than your shortest copy of the same song (a minute or more, or a quarter longer) is marked Longer, as it's probably a longer version.
-The version pills are coloured by kind; point at one to see the words that gave it away.
-
-WHICH FILES ARE THE SAME SONG
+- Extended: extended version, extended mix, long version, full length, disco mix.
+- 12-inch: 12", 12'', 12 inch, 12-inch, 12in, twelve inch.
+- Maxi: maxi version, maxi-single.
+- Club mix: club mix, club version, dance mix.
+- Remix: remix, a named mix or edit such as "(Shep Pettibone Mix)", re-edit, rework, megamix.
+- Dub and Instrumental: dub, instrumental, backing track.
+- Radio edit: radio edit, radio version, single version, single edit, 7", 7 inch, short version, or just "(Edit)".
+- Standard: anything else (remastered, live, album version, "Original Mix" and so on).
+## Albums and longer files
+- An album named like a 12-inch or extended collection ("12'' Mixes", "Extended Versions", "Maxi-Single") counts too, when the title itself says nothing.
+- Longer: a file with no version words that is much longer than your shortest copy of the same song (a minute or more, or a quarter longer) is marked Longer, as it's probably a longer version.
+- The version pills are coloured by kind; point at one to see the words that gave it away.
+## Which files are the same song
 Two files are the same song when the artist and the song name match once brackets, "feat." guests, remaster notes and version words are left out, letters are made lower case, accents dropped, "&" read as "and" and a leading "The" ignored. So "Relax (New York Mix)" and "Relax - 12'' Version" by Frankie Goes To Hollywood go together.
 
-THE TABS
-All: every music file found.
-Extended: extended versions and the Longer ones.
-12-inch: 12-inch and maxi versions.
-Remix: remixes and club mixes.
-Dub & Instrumental: dubs and instrumentals.
-Radio edit only: songs that have no extended, 12-inch, maxi, club or Longer version in your music, so you only have a short one (a radio edit, 7-inch, single or ordinary version). Tick "Only songs with a radio edit, 7-inch or single version" to narrow it to songs where one of your copies is named that way.
-The number on each tab is how many files it shows. Type in the search box to find songs by title, artist, album or file name (every word must match); Clear (or Esc) empties it. Click a column heading to sort by it; click again to reverse.
-
-THE DETAILS ON THE RIGHT
+=== The list
+## The tabs
+- All: every music file found.
+- Extended: extended versions and the Longer ones.
+- 12-inch: 12-inch and maxi versions.
+- Remix: remixes and club mixes.
+- Dub & Instrumental: dubs and instrumentals.
+- Radio edit only: songs that have no extended, 12-inch, maxi, club or Longer version in your music, so you only have a short one (a radio edit, 7-inch, single or ordinary version). Tick "Only songs with a radio edit, 7-inch or single version" to narrow it to songs where one of your copies is named that way.
+## Finding and sorting
+- The number on each tab is how many files it shows.
+- Type in the search box to find songs by title, artist, album or file name (every word must match); Clear (or Esc) empties it.
+- Click a column heading to sort by it; click again to reverse.
+## The details on the right
 Click a song to see every version of it you have, longest first, with its length, album and year. Double-click a version there to play it. Below that are the longer versions found online, if you've checked.
+## Play, Open folder and the right-click menu
+- Play (or double-click, or Enter) plays the file in your usual music player. Open folder opens its folder in File Explorer with the file picked out.
+- Right-click a song for Play, Open folder, Copy name (copies "Artist - Title"), Check online for longer versions (the same as Check online) and Not a match.
+## Not a match
+- On the version tabs, it means the file isn't really the version it was taken for, so it counts as an ordinary version from then on.
+- On Radio edit only, it hides the song from that tab (for songs you don't want a longer version of).
+- Both are remembered; Settings lists them, and Put back undoes them.
 
-PLAY, OPEN FOLDER AND THE RIGHT-CLICK MENU
-Play (or double-click, or Enter) plays the file in your usual music player. Open folder opens its folder in File Explorer with the file picked out.
-Right-click a song for Play, Open folder, Copy name (copies "Artist - Title"), Check online for longer versions (the same as Check online) and Not a match.
-Not a match: on the version tabs, it means the file isn't really the version it was taken for, so it counts as an ordinary version from then on. On Radio edit only, it hides the song from that tab (for songs you don't want a longer version of). Both are remembered; Settings lists them, and Put back undoes them.
+=== Check online
+## Longer versions on MusicBrainz
+Check online asks MusicBrainz (musicbrainz.org, a free music encyclopedia) which recordings of the chosen song exist, and lists those at least 20 seconds longer than your longest copy, or named as a long version when their length isn't known, with the release they came out on and the year.
+## Checking a whole tab
+On Radio edit only, Check all online checks every song on the tab in turn: MusicBrainz allows one question a second, so a long list takes a while; you're told roughly how long first, and Cancel stops it. Songs checked in the last 30 days are skipped.
+## The results
+- Results are kept, so they're there next time. The Online column says how many longer versions were found.
+- Look on MusicBrainz opens the same search on the MusicBrainz website.
+- Only the song name and artist are sent; nothing else leaves your PC, and nothing is sent unless you click Check online.
 
-CHECK ONLINE
-Check online asks MusicBrainz (musicbrainz.org, a free music encyclopedia) which recordings of the chosen song exist, and lists those at least 20 seconds longer than your longest copy, or named as a long version when their length isn't known, with the release they came out on and the year. On Radio edit only, Check all online checks every song on the tab in turn: MusicBrainz allows one question a second, so a long list takes a while; you're told roughly how long first, and Cancel stops it. Songs checked in the last 30 days are skipped.
-Results are kept, so they're there next time. The Online column says how many longer versions were found. Look on MusicBrainz opens the same search on the MusicBrainz website. Only the song name and artist are sent; nothing else leaves your PC, and nothing is sent unless you click Check online.
-
-EXPORT
+=== More
+## Export
 Export... saves what this tab is showing, or everything found, in one of two ways. Its menu has This tab as a spreadsheet (CSV), Everything as a spreadsheet (CSV), This tab as a web page (HTML) and Everything as a web page (HTML):
 - As a spreadsheet (CSV): the song, artist, year, version, length, album, file, folder and the online result, one row per file.
 - As a web page (HTML): one file that opens in any web browser, with every version grouped under its song, coloured version labels and counts of each kind. It has its own search box, you can click a column heading to sort, and clicking a row highlights it. It prints neatly too, and follows your browser's light or dark look. Folder paths are left out, so it's safe to share. After saving, you can open it straight away.
-
-KEYBOARD
-F1: this Help. Ctrl+F: the search box. Esc in the search box: clear it. Enter: play the chosen song.
-
-SETTINGS
-Settings has the look (Light, Dark or the same as Windows, used from the next start), the files you marked Not a match and the songs hidden from Radio edit only (pick one and click Put back, or Put all back), Forget the online results, and Forget what was read (the next scan reads every file again). Settings stays open after Save; Close shuts it.
-
-WHERE THINGS ARE KEPT
+## Keyboard
+- F1: this Help.
+- Ctrl+F: the search box. Esc in the search box: clear it.
+- Enter: play the chosen song.
+## Settings
+- The look (Light, Dark or the same as Windows, used from the next start).
+- The files you marked Not a match and the songs hidden from Radio edit only (pick one and click Put back, or Put all back).
+- Forget the online results, and Forget what was read (the next scan reads every file again).
+- Settings stays open after Save; Close shuts it.
+## Where things are kept
 Your settings (music folders, window size and place, Not a match choices) and the online results are kept in %APPDATA%\Extended & 12-inch Mix Finder (settings.json and online.json). What was read from your music is kept in %LOCALAPPDATA%\Extended & 12-inch Mix Finder (music-cache.txt): it's only a cache, made again if you delete it. About shows the full paths.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="940" Height="860" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $hostPanel = $w.FindName('HelpHost')
-    $tb = $null
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        $isHead = $line -cmatch '^[A-Z][A-Z0-9 ,:?&'']+$'
-        if ($isHead -or -not $tb) {
-            $tb = New-Object Windows.Controls.TextBlock
-            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 21; $tb.Margin = '0,0,0,8'
-            [void]$hostPanel.Children.Add($tb)
-        } elseif ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($isHead) { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
