@@ -39,7 +39,7 @@ Extended & 12-inch Mix Finder is a PowerShell/WPF app for Windows. Point it at y
 
 ## 📦 Installation
 
-1. Download `Extended-Mix-Finder-v1.02.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Extended-Mix-Finder-v1.03.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Extended & 12-inch Mix Finder.cmd** in the unzipped folder. It makes an **Extended & 12-inch Mix Finder** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.
